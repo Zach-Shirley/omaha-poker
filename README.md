@@ -34,7 +34,7 @@ npm run build      # or: $env:BASE_PATH='/play/omaha-poker/'; npm run build
 ## Verification
 
 - **Automated tests** (`npm test`, 115): the Omaha evaluator (exactly-two-plus-three on flop, turn and river; no flush from four suited hole cards plus one board card; board quads are only trips; a straight needing two hole cards; royal flush; ties; agreement with brute force over every 2+3 subset on random hands); engine showdowns with stacked four-card decks; pot-limit caps (heads-up preflop max raise 30, growth after a raise, postflop bet capped at the pot, short stacks, no-limit unchanged); equity ordering of four-card hands; 120 bot hands with chips conserved and the pot-limit cap never exceeded; plus the starter's own engine, deck, bot and host tests.
-- **Browser play-test:** PLAYTEST_PLACEHOLDER
+- **Browser play-test:** a Haiku agent drove the live site in headless Chromium (2026-12-03): 37 hands over 2 games against 5 bots. Stacks plus pot summed to 6,000 at every hand boundary sampled, with no page or console errors. Every seat had four hole cards. Pot-limit maximums matched current bet + pot + call in all 6 spots it could check (for example pot 15, call 10: max 35; pot 40, call 8: max 64), and typing an amount above the max clamped it to the max. At 8 showdowns the winner's highlighted cards were exactly two hole cards and three board cards, and the named hand matched them. Reload and Resume worked. One reading looked odd (no bet to face, pot 32, max 48) but fits the formula when the player has already matched a bet of 16 (16 + 32). The agent did not get to check the Rules tab, so that was not covered in the browser.
 - **Not tested:** real phones and tablets, iOS install, screen readers, real people playing hot-seat.
 
 ## Known limitations
