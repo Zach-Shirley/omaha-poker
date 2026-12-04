@@ -10,7 +10,7 @@ export const omaha: Variant = {
     'You get four private cards instead of two.',
     'Your hand must use exactly two of your four cards and exactly three of the five board cards. You can never play the board alone or use three hole cards.',
     'Pot-limit: the biggest raise is the size of the pot after you call. The "Pot" button bets exactly that. You can still go all-in when your stack is smaller than that.',
-    'Four of one suit in your hand needs two more of that suit on the board for a flush: one suited card on the board is not enough.',
+    'Flushes need exactly two suited cards from your hand and three suited cards on the board. Four suited cards in your hand do not help unless three of that suit are on the board, and one suited card in your hand is never enough.',
   ],
   feltLabel: 'POT-LIMIT OMAHA',
   seats: { min: 2, max: 6 },
