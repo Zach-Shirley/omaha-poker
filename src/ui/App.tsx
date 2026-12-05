@@ -8,6 +8,7 @@ import { DecisionPanel, PassScreen } from './Decision';
 import { Coach } from './Coach';
 import { chips } from './format';
 import { Setup } from './Setup';
+import { LadderResult, LadderStrip, ladderSettings } from './Ladder';
 import { SidePanel } from './SidePanel';
 import { useStats } from './statsStore';
 import { Tutorial, tutorialSeen } from './Tutorial';
@@ -18,9 +19,12 @@ export function App() {
   const [table, setTable] = useState<LocalTable | null>(null);
   const settings = loadJSON<GameSettings>('settings', DEFAULT_SETTINGS);
 
-  const start = (s: GameSettings, resume = false) => {
+  const [ladder, setLadder] = useState<number | null>(null);
+
+  const start = (s: GameSettings, resume = false, rung: number | null = null) => {
+    setLadder(rung);
     if (!resume) {
-      saveJSON('settings', s);
+      if (rung === null) saveJSON('settings', s);
       LocalTable.clearSession();
     }
     const t = new LocalTable(s, { resume });
@@ -30,15 +34,25 @@ export function App() {
 
   useEffect(() => () => table?.destroy(), [table]);
 
-  if (!table) return <Setup initial={settings} onStart={(s) => start(s)} onResume={() => start(settings, true)} />;
-  return <Game table={table} onQuit={() => { table.destroy(); setTable(null); }} onRestart={(s) => { table.destroy(); start(s); }} />;
+  if (!table) return <Setup initial={settings} onStart={(s) => start(s)} onResume={() => start(settings, true)} onLadder={() => start(ladderSettings(0), false, 0)} />;
+  return (
+    <Game
+      table={table}
+      ladder={ladder}
+      onQuit={() => { table.destroy(); setTable(null); setLadder(null); }}
+      onRestart={(s) => { table.destroy(); start(s, false, ladder); }}
+      onLadderStep={(rung) => { table.destroy(); start(ladderSettings(rung), false, rung); }}
+    />
+  );
 }
 
 function useSnapshot(table: LocalTable): Snapshot {
   return useSyncExternalStore(useCallback((cb) => table.subscribe(cb), [table]), table.getSnapshot);
 }
 
-function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => void; onRestart: (s: GameSettings) => void }) {
+function Game({ table, ladder, onQuit, onRestart, onLadderStep }: {
+  table: LocalTable; ladder: number | null; onQuit: () => void; onRestart: (s: GameSettings) => void; onLadderStep: (rung: number) => void;
+}) {
   const snap = useSnapshot(table);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(() => !tutorialSeen());
@@ -68,6 +82,8 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
         </div>
       </header>
 
+      {ladder !== null && <LadderStrip rung={ladder} />}
+
       <div className="main">
         <div className="play">
           <Table snap={snap} />
@@ -88,7 +104,10 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
       </div>
 
       {passName && snap.passTo && <PassScreen name={passName} onReveal={() => table.reveal(snap.passTo!)} />}
-      {snap.status === 'game-over' && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} />}
+      {snap.status === 'game-over' && ladder !== null && (
+        <LadderResult snap={snap} rung={ladder} onNext={() => onLadderStep(ladder + 1)} onAgain={() => onLadderStep(0)} onMenu={onQuit} />
+      )}
+      {snap.status === 'game-over' && ladder === null && <GameOver snap={snap} onAgain={() => onRestart(snap.settings)} onMenu={onQuit} />}
       {settingsOpen && <SettingsModal prefs={snap.prefs} onChange={(p) => table.setPrefs(p)} onClose={() => setSettingsOpen(false)} />}
       {tutorialOpen && <Tutorial onClose={() => setTutorialOpen(false)} />}
     </div>
