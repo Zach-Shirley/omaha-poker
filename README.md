@@ -42,7 +42,7 @@ npm run build      # or: $env:BASE_PATH='/play/omaha-poker/'; npm run build
 - No online multiplayer; hot-seat only.
 - Bots are heuristic and the three levels play differently. **Easy** plays too many hands, mostly calls, bets small and rarely bluffs. **Medium** raises its good hands and eases off against big bets. **Hard** raises or folds before the flop, bets its strong hands and draws, and takes big bets more seriously. None of them model your tendencies, so a patient player can still beat them. Measured bot against bot by simulation (2026-12-11, heads-up, same deals played from both sides, postflop equity at a fifth of the in-game sample count to keep it fast): over 600 hands Hard won 203 ±130 big blinds per 100 from Easy and 126 ±117 from Medium; Medium's edge over Easy (49 ±67) is too small to separate from luck at that sample size.
 - Omaha is usually dealt hi-only here; there is no Hi-Lo (8-or-better) version.
-- No rebuys; busted players are out. Reloading the page during the first hand of a game starts over (nothing is saved yet); after that the next deck is saved so a reload cannot re-deal.
+- No rebuys; busted players are out. The hand in progress and the next deck are saved, so a reload picks up where you left and cannot re-deal.
 
 ## Story
 
